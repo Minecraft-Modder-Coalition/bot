@@ -1,0 +1,84 @@
+plugins {
+	id 'base'
+	id 'java'
+	id 'application'
+	id 'com.gradleup.shadow' version "9.1.0"
+	id 'idea'
+}
+
+group 'dev.latvian.apps'
+version '1.0.0'
+
+base {
+	archivesName = 'mmc-bot'
+}
+
+application {
+	mainClass = 'dev.latvian.apps.mmcbot.App'
+}
+
+compileJava {
+	options.encoding = "UTF-8"
+	options.release.set(21)
+	options.compilerArgs << '-parameters' << '-Xmaxerrs' << '1000'
+}
+
+java {
+	sourceCompatibility = targetCompatibility = '21'
+	// withSourcesJar()
+	// withJavadocJar()
+}
+
+configurations {
+	runtimeClasspath.extendsFrom localRuntime
+}
+
+tasks.withType(Javadoc) {
+	options.addStringOption('Xdoclint:none', '-quiet')
+}
+
+repositories {
+	mavenCentral()
+	//maven { url 'https://jitpack.io' }
+
+	maven {
+		url = 'https://maven.latvian.dev/releases'
+		content {
+			includeGroup "dev.latvian.apps"
+		}
+	}
+}
+
+dependencies {
+	shadow('dev.latvian.apps:tiny-http:1.0.0-build.69')
+	shadow('dev.latvian.apps:ansi:1.0.0-build.13')
+	shadow('dev.latvian.apps:json:1.0.1-build.9')
+	shadow('dev.latvian.apps:webutils:1.1.0-build.84')
+	shadow('net.dv8tion:JDA:6.7.0')
+	shadow('org.mongodb:mongodb-driver-sync:5.7.0-beta1')
+	shadow('org.slf4j:slf4j-simple:2.1.0-alpha1')
+	shadow('it.unimi.dsi:fastutil:8.5.18')
+	shadow('com.github.luben:zstd-jni:1.5.7-7')
+	shadow('at.yawk.lz4:lz4-java:1.11.2')
+	compileOnly('org.jetbrains:annotations:24.0.1')
+}
+
+jar {
+	manifest {
+		attributes 'Implementation-Version': archiveVersion, 'Main-Class': application.mainClass
+	}
+}
+
+idea {
+	module {
+		downloadSources = true
+		downloadJavadoc = true
+	}
+}
+
+shadowJar {
+	configurations = [project.configurations.shadow]
+	exclude("LICENSE")
+	exclude("LICENSE.txt")
+	dependsOn(processResources)
+}

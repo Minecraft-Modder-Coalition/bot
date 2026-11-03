@@ -1,0 +1,10 @@
+.idea/
+run/
+out/
+build/
+.gradle/
+*.iml
+*.sh
+local/
+data/
+*.lnk
